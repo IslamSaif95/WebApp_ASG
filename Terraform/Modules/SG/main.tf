@@ -1,18 +1,39 @@
-resource "aws_security_group" "main" {
-  name        = "${var.project_name}-SG"
-  description = "Security group for ${var.project_name}"
+resource "aws_security_group" "alb" {
+  name        = "${var.project_name}-ALB-SG"
+  description = "Allow HTTP from the internet to the ALB"
   vpc_id      = var.vpc_id
 
   ingress {
-    from_port   = var.igress_from_port
-    to_port     = var.igress_to_port
+    from_port   = 80
+    to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
   egress {
-    from_port   = var.egress_from_port
-    to_port     = var.egress_to_port
-    protocol    = "tcp"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_security_group" "webapp" {
+  name        = "${var.project_name}-Webapp-SG"
+  description = "Allow HTTP from the ALB only"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }

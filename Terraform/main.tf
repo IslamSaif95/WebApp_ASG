@@ -10,13 +10,9 @@ module "vpc" {
 }
 
 module "sg" {
-  source           = "./Modules/SG"
-  vpc_id           = module.vpc.vpc_id
-  project_name     = var.project_name
-  igress_from_port = var.igress_from_port
-  igress_to_port   = var.igress_to_port
-  egress_from_port = var.egress_from_port
-  egress_to_port   = var.egress_to_port
+  source       = "./Modules/SG"
+  vpc_id       = module.vpc.vpc_id
+  project_name = var.project_name
 }
 
 module "asg" {
@@ -36,6 +32,6 @@ module "lb" {
   AZ_names          = var.AZ_names
   project_name      = var.project_name
   vpc_id            = module.vpc.vpc_id
-  security_group_id = module.sg.webapp_sg_id
+  security_group_id = module.sg.alb_sg_id
   public_subnet_ids = module.vpc.public_subnet_ids
 }

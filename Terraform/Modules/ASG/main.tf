@@ -13,7 +13,7 @@ data "aws_ami" "ubuntu" {
 
 
 resource "aws_launch_template" "webapp" {
-  name_prefix            = "${var.project_name}-webapp-template"
+  name_prefix            = "${var.project_name}-webapp-template-"
   image_id               = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   vpc_security_group_ids = [var.security_group_id]
@@ -34,9 +34,20 @@ resource "aws_autoscaling_group" "webapp" {
   min_size            = var.min_size
   vpc_zone_identifier = var.private_subnet_ids
   target_group_arns   = [var.target_group_arn]
+
+  health_check_type         = "ELB"
+  health_check_grace_period = 120
+
   launch_template {
     id      = aws_launch_template.webapp.id
     version = "$Latest"
+  }
+
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 66
+    }
   }
 
   tag {
